@@ -1,6 +1,6 @@
 import { Card } from "./Card.js";
 import { FormValidator } from "./FormValidator.js";
-import { closeModal } from "./utils.js";
+import { PopupWithImage } from "./PopupWithImage.js";
 import { PopupWithForm } from "./PopupWithForm.js";
 
 const validationConfig = {
@@ -38,6 +38,10 @@ const initialCards = [
   },
 ];
 
+const imagePopup = new PopupWithImage("#image-popup");
+const handleCardClick = (link, name) => {
+  imagePopup.open(link, name);
+};
 const editProfilePopupController = new PopupWithForm(
   "#edit-popup",
   (formValues) => {
@@ -53,6 +57,7 @@ const newCardPopupController = new PopupWithForm(
       formValues["place-name"],
       formValues.link,
       "#card-template",
+      handleCardClick,
     );
     renderCard(card.generateCard(), cardContainer);
     newCardPopupController.close();
@@ -71,17 +76,17 @@ const profileNameInput = editProfilePopup.querySelector(
 const profileDescriptionInput = editProfilePopup.querySelector(
   ".popup__input_type_description",
 );
-const cardPopup = document.querySelector("#image-popup");
-const cardPopupCloseBtn = cardPopup.querySelector(".popup__close");
 const addCardBtn = document.querySelector(".profile__add-button");
 const newCardForm = document.querySelector("#new-card-form");
 
 const profileValidator = new FormValidator(validationConfig, editProfileForm);
 profileValidator.setEventListeners();
 const newCardValidator = new FormValidator(validationConfig, newCardForm);
+
 newCardValidator.setEventListeners();
 editProfilePopupController.setEventListeners();
 newCardPopupController.setEventListeners();
+imagePopup.setEventListeners();
 
 function renderCard(card, container) {
   container.prepend(card);
@@ -105,7 +110,12 @@ function handleOpenEditModal() {
 }
 
 initialCards.forEach((item) => {
-  const card = new Card(item.name, item.link, "#card-template");
+  const card = new Card(
+    item.name,
+    item.link,
+    "#card-template",
+    handleCardClick,
+  );
   const cardElement = card.generateCard();
   renderCard(cardElement, cardContainer);
 });
@@ -116,4 +126,3 @@ addCardBtn.addEventListener("click", () => {
   resetNewCardForm();
   newCardPopupController.open();
 });
-cardPopupCloseBtn.addEventListener("click", () => closeModal(cardPopup));
