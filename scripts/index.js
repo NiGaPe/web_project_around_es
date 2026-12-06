@@ -2,6 +2,8 @@ import { Card } from "./Card.js";
 import { FormValidator } from "./FormValidator.js";
 import { PopupWithImage } from "./PopupWithImage.js";
 import { PopupWithForm } from "./PopupWithForm.js";
+import { UserInfo } from "./UserInfo.js";
+import { Section } from "./Section.js";
 
 const validationConfig = {
   inputSelector: ".popup__input",
@@ -42,11 +44,32 @@ const imagePopup = new PopupWithImage("#image-popup");
 const handleCardClick = (link, name) => {
   imagePopup.open(link, name);
 };
+const cardsSection = new Section(
+  {
+    items: initialCards,
+    renderer: (item) => {
+      const card = new Card(
+        item.name,
+        item.link,
+        "#card-template",
+        handleCardClick,
+      );
+      cardsSection.addItem(card.generateCard());
+    },
+  },
+  ".cards__list",
+);
+const userInfo = new UserInfo({
+  nameSelector: ".profile__title",
+  descriptionSelector: ".profile__description",
+});
 const editProfilePopupController = new PopupWithForm(
   "#edit-popup",
   (formValues) => {
-    profileTitle.textContent = formValues.name;
-    profileDescription.textContent = formValues.description;
+    userInfo.setUserInfo({
+      name: formValues.name,
+      description: formValues.description,
+    });
     editProfilePopupController.close();
   },
 );
@@ -59,14 +82,11 @@ const newCardPopupController = new PopupWithForm(
       "#card-template",
       handleCardClick,
     );
-    renderCard(card.generateCard(), cardContainer);
+    cardsSection.addItem(card.generateCard());
     newCardPopupController.close();
   },
 );
 
-const cardContainer = document.querySelector(".cards__list");
-const profileTitle = document.querySelector(".profile__title");
-const profileDescription = document.querySelector(".profile__description");
 const editProfileForm = document.querySelector("#edit-profile-form");
 const editProfileBtn = document.querySelector(".profile__edit-button");
 const editProfilePopup = document.querySelector("#edit-popup");
@@ -88,19 +108,15 @@ editProfilePopupController.setEventListeners();
 newCardPopupController.setEventListeners();
 imagePopup.setEventListeners();
 
-function renderCard(card, container) {
-  container.prepend(card);
-}
-
 function fillProfileForm() {
-  profileNameInput.value = profileTitle.textContent;
-  profileDescriptionInput.value = profileDescription.textContent;
+  const { name, description } = userInfo.getUserInfo();
+  profileNameInput.value = name;
+  profileDescriptionInput.value = description;
 
   profileValidator.resetValidation();
 }
 
 function resetNewCardForm() {
-  newCardForm.reset();
   newCardValidator.resetValidation();
 }
 
@@ -109,16 +125,7 @@ function handleOpenEditModal() {
   editProfilePopupController.open();
 }
 
-initialCards.forEach((item) => {
-  const card = new Card(
-    item.name,
-    item.link,
-    "#card-template",
-    handleCardClick,
-  );
-  const cardElement = card.generateCard();
-  renderCard(cardElement, cardContainer);
-});
+cardsSection.renderItems();
 
 editProfileBtn.addEventListener("click", handleOpenEditModal);
 

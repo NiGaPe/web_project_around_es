@@ -33,10 +33,8 @@ export class Card {
   }
   _handleLike() {
     this._cardLikeBtn.classList.toggle("card__like-button_is-active");
-    console.log("card like button clicked");
   }
   _handleDelete() {
     this._card.remove();
-    console.log("card delete button clicked");
   }
 }

@@ -16,9 +16,11 @@ export class Popup {
     this._closeButton.addEventListener("click", () => {
       this.close();
     });
+
     this._popup.addEventListener("click", (evt) => {
-    if (!evt.target.classList.contains("popup")) return;
-    this.close();
+      if (!evt.target.classList.contains("popup")) return;
+
+      this.close();
     });
   }
   _handleEscClose(evt) {
